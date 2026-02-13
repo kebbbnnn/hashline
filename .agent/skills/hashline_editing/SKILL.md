@@ -12,13 +12,23 @@ The Hashline harness provides a stable way to edit files using content hashes as
 - **Shifted Code**: When file content might have changed (lines inserted/deleted) since your last read.
 - **High Reliability**: When you need to ensure precise targeting of code blocks.
 
+## Setup
+The scripts live in this skill's `scripts/` directory:
+```
+.agent/skills/hashline_editing/
+├── SKILL.md          # This file
+└── scripts/
+    ├── hashline.py       # Core library
+    └── hashline_cli.py   # CLI entry point
+```
+
 ## Workflow
 
 ### 1. Read with Hashes
-Instead of `view_file`, use the CLI to get a "Hashlined" view.
+Use the CLI to get a "Hashlined" view of any file:
 
 ```bash
-python3 hashline_cli.py read <file_path>
+python3 .agent/skills/hashline_editing/scripts/hashline_cli.py read <file_path>
 ```
 
 **Output Format**:
@@ -28,28 +38,39 @@ python3 hashline_cli.py read <file_path>
 14:9c8a| }
 ```
 
+Each line is prefixed with `LINE_NUMBER:4_CHAR_HASH|`. The hash is derived from the line's content.
+
 ### 2. Apply Edit
-Use the `edit` command with the start and end anchors from the read output.
+Use the `edit` command with the start and end anchors from the read output:
 
 ```bash
-# General Syntax
-python3 hashline_cli.py edit <file_path> <start_anchor> <end_anchor> <new_content>
+python3 .agent/skills/hashline_editing/scripts/hashline_cli.py edit <file_path> <start_anchor> <end_anchor> <new_content>
+```
 
-# Example: Replacing lines 13-14
-python3 hashline_cli.py edit src/main.py "13:b7c2" "14:9c8a" "  return false;\n}"
+**Example** — replacing a single line:
+```bash
+python3 .agent/skills/hashline_editing/scripts/hashline_cli.py edit src/main.py "13:b7c2" "13:b7c2" "  return false;"
+```
+
+**Example** — replacing a range of lines:
+```bash
+python3 .agent/skills/hashline_editing/scripts/hashline_cli.py edit src/main.py "13:b7c2" "14:9c8a" "  return false;\n}"
 ```
 
 **Using Stdin for Multi-line Content**:
-For large code blocks, pipe content into the command using `-` as the content argument.
-
 ```bash
-cat <<EOF | python3 hashline_cli.py edit src/main.py "13:b7c2" "14:9c8a" -
+cat <<EOF | python3 .agent/skills/hashline_editing/scripts/hashline_cli.py edit src/main.py "13:b7c2" "14:9c8a" -
   // New implementation
   return false;
 }
 EOF
 ```
 
+## How It Works
+- **Hashing**: Each line's trimmed content is MD5-hashed to a 4-character tag.
+- **Proximity Search**: If the file changes between read and edit (e.g., lines inserted), the harness finds the anchor closest to the expected position rather than failing.
+- **Empty Lines**: Get a reserved `    ` hash to avoid ambiguity.
+
 ## Troubleshooting
-- **"Error locating start anchor"**: The code block you are targeting has changed too drastically or the hash is incorrect. Re-read the file with `hashline_cli.py read` to get fresh anchors.
-- **"Resolved end line is before start line"**: You likely swapped the start and end anchors.
+- **"Error locating start anchor"**: The file has changed significantly. Re-read with `read` to get fresh anchors.
+- **"Resolved end line is before start line"**: Start and end anchors are swapped.

@@ -1,4 +1,11 @@
 import unittest
+import sys
+import os
+import re
+
+# Add the skill scripts directory to the path so we can import hashline
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), '.agent', 'skills', 'hashline_editing', 'scripts'))
+
 from hashline import compute_hash, read_file_with_hashes, apply_hashline_edit
 
 class TestHashline(unittest.TestCase):
@@ -57,8 +64,6 @@ class TestHashline(unittest.TestCase):
         # Two identical lines
         content = "duplicate\nduplicate\nunique"
         hashed_view = read_file_with_hashes(content)
-        # 1:HASH|duplicate
-        # 2:HASH|duplicate
         
         hash_val = compute_hash("duplicate")
         
@@ -89,6 +94,5 @@ class TestHashline(unittest.TestCase):
         self.assertFalse(success)
         self.assertIn("resolved end line", result.lower())
 
-import re # needed for regex test
 if __name__ == '__main__':
     unittest.main()
