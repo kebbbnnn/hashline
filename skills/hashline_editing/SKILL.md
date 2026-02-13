@@ -16,7 +16,7 @@ The Hashline harness provides a stable way to edit files using content hashes as
 ## Setup
 The scripts live in this skill's `scripts/` directory:
 ```
-.agent/skills/hashline_editing/
+skills/hashline_editing/
 ├── SKILL.md          # This file
 └── scripts/
     ├── hashline.py       # Core library
@@ -29,7 +29,7 @@ The scripts live in this skill's `scripts/` directory:
 Use the CLI to get a "Hashlined" view of any file:
 
 ```bash
-python3 .agent/skills/hashline_editing/scripts/hashline_cli.py read <file_path>
+python3 skills/hashline_editing/scripts/hashline_cli.py read <file_path>
 ```
 
 **Output Format**:
@@ -45,22 +45,22 @@ Each line is prefixed with `LINE_NUMBER:4_CHAR_HASH|`. The hash is derived from 
 Use the `edit` command with the start and end anchors from the read output:
 
 ```bash
-python3 .agent/skills/hashline_editing/scripts/hashline_cli.py edit <file_path> <start_anchor> <end_anchor> <new_content>
+python3 skills/hashline_editing/scripts/hashline_cli.py edit <file_path> <start_anchor> <end_anchor> <new_content>
 ```
 
 **Example** — replacing a single line:
 ```bash
-python3 .agent/skills/hashline_editing/scripts/hashline_cli.py edit src/main.py "13:b7c2" "13:b7c2" "  return false;"
+python3 skills/hashline_editing/scripts/hashline_cli.py edit src/main.py "13:b7c2" "13:b7c2" "  return false;"
 ```
 
 **Example** — replacing a range of lines:
 ```bash
-python3 .agent/skills/hashline_editing/scripts/hashline_cli.py edit src/main.py "13:b7c2" "14:9c8a" "  return false;\n}"
+python3 skills/hashline_editing/scripts/hashline_cli.py edit src/main.py "13:b7c2" "14:9c8a" "  return false;\n}"
 ```
 
 **Using Stdin for Multi-line Content**:
 ```bash
-cat <<EOF | python3 .agent/skills/hashline_editing/scripts/hashline_cli.py edit src/main.py "13:b7c2" "14:9c8a" -
+cat <<EOF | python3 skills/hashline_editing/scripts/hashline_cli.py edit src/main.py "13:b7c2" "14:9c8a" -
   // New implementation
   return false;
 }

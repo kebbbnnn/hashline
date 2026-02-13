@@ -23,7 +23,7 @@ When editing, the agent references these tags instead of reproducing code. If th
 ├── test_hashline.py                          # Unit tests
 ├── README.md
 ├── .gitignore
-└── .agent/skills/hashline_editing/           # Self-contained skill
+└── skills/hashline_editing/           # Self-contained skill
     ├── SKILL.md                              # Agent instructions
     └── scripts/
         ├── hashline.py                       # Core library
@@ -39,39 +39,63 @@ python3 test_hashline.py -v
 
 ### Read a File with Hashes
 ```bash
-python3 .agent/skills/hashline_editing/scripts/hashline_cli.py read <file>
+python3 skills/hashline_editing/scripts/hashline_cli.py read <file>
 ```
 
 ### Edit a File Using Hash Anchors
 ```bash
 # Replace a single line
-python3 .agent/skills/hashline_editing/scripts/hashline_cli.py edit <file> "13:b7c2" "13:b7c2" "  return 0;"
+python3 skills/hashline_editing/scripts/hashline_cli.py edit <file> "13:b7c2" "13:b7c2" "  return 0;"
 
 # Replace a range of lines
-python3 .agent/skills/hashline_editing/scripts/hashline_cli.py edit <file> "13:b7c2" "14:9c8a" "  return 0;\n}"
+python3 skills/hashline_editing/scripts/hashline_cli.py edit <file> "13:b7c2" "14:9c8a" "  return 0;\n}"
 
 # Multi-line content via stdin
-cat <<EOF | python3 .agent/skills/hashline_editing/scripts/hashline_cli.py edit <file> "13:b7c2" "14:9c8a" -
+cat <<EOF | python3 skills/hashline_editing/scripts/hashline_cli.py edit <file> "13:b7c2" "14:9c8a" -
   // New implementation
   return 0;
 }
 EOF
 ```
 
-## Setting Up the Skill in Another Project
+## Setting Up the Skill
 
-The `.agent/skills/hashline_editing/` folder is fully self-contained. To use it in any project:
+The `skills/hashline_editing/` folder is a **self-contained skill** that follows the universal `SKILL.md` format. It works with any AI coding assistant that supports agentic skills.
+
+### 1. Copy the Skill into Your Project
 
 ```bash
-# Copy the skill folder into your project
-mkdir -p /path/to/your/project/.agent/skills
-cp -r .agent/skills/hashline_editing /path/to/your/project/.agent/skills/
+# Copy into your project's skill directory
+mkdir -p /path/to/your/project/<skill_path>
+cp -r skills/hashline_editing /path/to/your/project/<skill_path>/
 
 # Or symlink to share a single source of truth
-ln -s "$(pwd)/.agent/skills/hashline_editing" /path/to/your/project/.agent/skills/hashline_editing
+ln -s "$(pwd)/skills/hashline_editing" /path/to/your/project/<skill_path>/hashline_editing
 ```
 
-Once the skill is in a project's `.agent/skills/` directory, the agent will automatically discover it and follow the instructions in `SKILL.md` when it encounters complex edits or edit failures.
+Replace `<skill_path>` with the correct path for your tool (see table below).
+
+### 2. Choose the Right Path for Your Tool
+
+| Tool | Type | Skill Path | How It's Invoked |
+|---|---|---|---|
+| **Claude Code** | CLI | `.claude/skills/` | `>> /skill-name help me...` |
+| **Gemini CLI** | CLI | `.gemini/skills/` | `(User Prompt) Use skill-name...` |
+| **Codex CLI** | CLI | `.codex/skills/` | `(User Prompt) Use skill-name...` |
+| **Antigravity** | IDE | `.agent/skills/` | `(Agent Mode) Use skill...` |
+| **Cursor** | IDE | `.cursor/skills/` | `@skill-name (in Chat)` |
+| **Copilot** | Ext | N/A | Paste content manually |
+| **OpenCode** | CLI | `.agent/skills/` | `opencode run @skill-name` |
+| **AdaL CLI** | CLI | `.adal/skills/` | `(Auto) Skills load on-demand` |
+
+### 3. Verify
+
+Once the skill is in place, your AI assistant will automatically discover it and follow the instructions in `SKILL.md` when editing files.
+
+```bash
+# Quick test — read a file through the harness
+python3 <skill_path>/hashline_editing/scripts/hashline_cli.py read any_file.py
+```
 
 ## Key Design Decisions
 
