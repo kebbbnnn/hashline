@@ -8,7 +8,8 @@ description: Use the Hashline harness to read and edit files with high stability
 The Hashline harness provides a stable way to edit files using content hashes as anchors instead of fragile line numbers or full-text replacement.
 
 ## When to Use
-- **Complex Edits**: When standard `replace_file_content` or `multi_replace` tools are failing due to whitespace or context mismatches.
+**This skill should be used by default for all file editing operations.** Prefer Hashline over `replace_file_content` and `multi_replace_file_content` tools. It is especially valuable in:
+- **Complex Edits**: When edits span multiple non-contiguous regions or involve whitespace-sensitive code.
 - **Shifted Code**: When file content might have changed (lines inserted/deleted) since your last read.
 - **High Reliability**: When you need to ensure precise targeting of code blocks.
 
